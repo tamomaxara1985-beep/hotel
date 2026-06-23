@@ -1,4 +1,4 @@
-export const APP_NAME = 'NextJS Starter';
+export const APP_NAME = 'Pine Hollow Retreat';
 
 export const APP_DESCRIPTION =
-  'A production-ready Next.js starter with auth, database, state management, and tests.';
+  'Two cozy cottages and a riverside camping ground. Book your escape into the woods.';
