@@ -20,6 +20,7 @@ import { createCheckoutSession } from '@/shared/lib/stripe';
 import {
   nightsBetween,
   createBookingService,
+  confirmBookingBySessionService,
 } from './booking.service';
 
 const mockRepo = vi.mocked(bookingRepository);
@@ -76,5 +77,21 @@ describe('createBookingService', () => {
     expect(mockRepo.updateStatus).toHaveBeenCalledWith('booking1', 'pending', 'sess_1');
     expect(result.status).toBe(200);
     expect(result.data).toEqual({ url: 'https://stripe.test/pay' });
+  });
+});
+
+describe('confirmBookingBySessionService', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('returns updated: true when the session matches a booking', async () => {
+    mockRepo.updateStatusBySession.mockResolvedValueOnce(true);
+    const result = await confirmBookingBySessionService('sess_abc');
+    expect(result).toEqual({ data: { updated: true }, status: 200 });
+  });
+
+  it('returns updated: false when no booking matches the session', async () => {
+    mockRepo.updateStatusBySession.mockResolvedValueOnce(false);
+    const result = await confirmBookingBySessionService('sess_unknown');
+    expect(result).toEqual({ data: { updated: false }, status: 200 });
   });
 });

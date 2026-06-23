@@ -15,7 +15,7 @@ const BookingSchema = new Schema(
       default: 'pending',
       required: true,
     },
-    stripeSessionId: { type: String, required: false },
+    stripeSessionId: { type: String, required: false, unique: true, sparse: true },
   },
   { timestamps: true }
 );

@@ -4,13 +4,9 @@ import { CreateBookingType } from '@/features/booking/validations/booking.valida
 import { getUnitBySlug } from '@/shared/const/properties.const';
 import { createCheckoutSession } from '@/shared/lib/stripe';
 import { ServiceResult } from '@/shared/types/common';
+import { nightsBetween } from '@/shared/utils/date';
 
-const MS_PER_NIGHT = 1000 * 60 * 60 * 24;
-
-export function nightsBetween(checkIn: string, checkOut: string): number {
-  const diff = new Date(checkOut).getTime() - new Date(checkIn).getTime();
-  return Math.round(diff / MS_PER_NIGHT);
-}
+export { nightsBetween } from '@/shared/utils/date';
 
 export async function createBookingService(
   input: CreateBookingType,
@@ -35,6 +31,9 @@ export async function createBookingService(
   }
 
   const nights = nightsBetween(input.checkIn, input.checkOut);
+  if (nights < 1) {
+    return { data: { error: 'INVALID_DATES' }, status: 400 };
+  }
   const amountUsd = nights * unit.priceUsd;
 
   const bookingId = await bookingRepository.create({
