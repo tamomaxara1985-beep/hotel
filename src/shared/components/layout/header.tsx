@@ -8,6 +8,7 @@ import { useLogout } from '@/features/auth/hooks/use-logout';
 import { ThemeToggle } from '@/shared/components/layout/theme-toggle';
 import { Button } from '@/shared/components/ui/button';
 import { APP_NAME } from '@/shared/const/app.const';
+import { PUBLIC_NAV_ITEMS } from '@/shared/const/navigation.const';
 
 type SessionUser = {
   name?: string | null;
@@ -40,6 +41,18 @@ export const Header = () => {
           {APP_NAME}
         </span>
       </Link>
+
+      <nav className="hidden items-center gap-6 md:flex">
+        {PUBLIC_NAV_ITEMS.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
 
       <div className="flex items-center gap-2">
         <ThemeToggle />
