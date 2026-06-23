@@ -1,6 +1,6 @@
 import { bookingRepository } from '@/features/booking/repository/booking.repository';
-import { CreateBookingType } from '@/features/booking/validations/booking.validation';
 import { Booking } from '@/features/booking/types/booking.types';
+import { CreateBookingType } from '@/features/booking/validations/booking.validation';
 import { getUnitBySlug } from '@/shared/const/properties.const';
 import { createCheckoutSession } from '@/shared/lib/stripe';
 import { ServiceResult } from '@/shared/types/common';
@@ -48,22 +48,26 @@ export async function createBookingService(
     status: 'pending',
   } as never);
 
-  const session = await createCheckoutSession({
-    unit,
-    bookingId,
-    amountUsd,
-    nights,
-    successUrl: `${baseUrl}/booking/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancelUrl: `${baseUrl}/booking/cancel`,
-  });
+  try {
+    const session = await createCheckoutSession({
+      unit,
+      bookingId,
+      amountUsd,
+      nights,
+      successUrl: `${baseUrl}/booking/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancelUrl: `${baseUrl}/booking/cancel`,
+    });
 
-  await bookingRepository.updateStatus(bookingId, 'pending', session.id);
+    await bookingRepository.updateStatus(bookingId, 'pending', session.id);
 
-  if (!session.url) {
+    if (!session.url) {
+      return { data: { error: 'PAYMENT_INIT_FAILED' }, status: 502 };
+    }
+
+    return { data: { url: session.url }, status: 200 };
+  } catch {
     return { data: { error: 'PAYMENT_INIT_FAILED' }, status: 502 };
   }
-
-  return { data: { url: session.url }, status: 200 };
 }
 
 export async function listBookingsService(

@@ -73,6 +73,7 @@ describe('createBookingService', () => {
     expect(mockRepo.create).toHaveBeenCalledWith(
       expect.objectContaining({ unitSlug: 'pine-cottage', amountUsd: 360, status: 'pending' })
     );
+    expect(mockRepo.updateStatus).toHaveBeenCalledWith('booking1', 'pending', 'sess_1');
     expect(result.status).toBe(200);
     expect(result.data).toEqual({ url: 'https://stripe.test/pay' });
   });
