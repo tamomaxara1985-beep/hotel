@@ -1,9 +1,8 @@
-import { DashboardOverview } from '@/features/dashboard/components/dashboard-overview';
-import { auth } from '@/shared/lib/auth';
+import { BookingsDashboard } from '@/features/booking/components/bookings-dashboard';
+import { listBookingsService } from '@/features/booking/service/booking.service';
 
 export default async function DashboardPage() {
-  const session = await auth();
-  const userName = session?.user?.name ?? 'User';
-
-  return <DashboardOverview userName={userName} />;
+  const { data } = await listBookingsService();
+  const bookings = 'bookings' in data ? data.bookings : [];
+  return <BookingsDashboard bookings={bookings} />;
 }
